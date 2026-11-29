@@ -130,6 +130,7 @@ $ doas ls -lh /var/cache/x11appjail/appjail4win/iso/es-es_windows_10_enterprise_
 $ doas x11appjail sys-attr put appjail4win:win11.res 1280x720
 $ doas x11appjail sys-attr put appjail4win:win11.cpu 4
 $ doas x11appjail sys-attr put appjail4win:win11.mem 4G
+$ doas x11appjail sys-attr put appjail4win:win11.root.storage 64G
 $ doas x11appjail sys-attr put appjail4win:win11.isofile en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814.iso
 $ doas x11appjail sys-attr put appjail4win:win11.template /var/cache/x11appjail/appjail4win/templates/win11.yml
 $ doas x11appjail sys-attr put appjail4win:win11.autounattend /var/cache/x11appjail/appjail4win/xml/autounattend.xml
