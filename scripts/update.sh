@@ -86,15 +86,19 @@ main()
     local escape_project
     escape_project=`printf "%s" "${project}" | sed -Ee 's/#/\\\\#/g'` || exit $?
 
-    mkdir -p -- "${wrksrc}/.github/workflows" || exit $?
-    cp -a -- "${BASEDIR}/../template/workflows/build.yaml" "${wrksrc}/.github/workflows/build.yaml" || exit $?
-    sed -i '' -Ee "s#%%NAME%%#${escape_project}#g" "${wrksrc}/.github/workflows/build.yaml" || exit $?
+    if [ ! -f "${projectdir}/broken" ]; then
+        mkdir -p -- "${wrksrc}/.github/workflows" || exit $?
+        cp -a -- "${BASEDIR}/../template/workflows/build.yaml" "${wrksrc}/.github/workflows/build.yaml" || exit $?
+        sed -i '' -Ee "s#%%NAME%%#${escape_project}#g" "${wrksrc}/.github/workflows/build.yaml" || exit $?
 
-    if [ -f "${projectdir}/is_appjail" ]; then
-        cp -a -- "${BASEDIR}/../template/workflows/release.yaml" "${wrksrc}/.github/workflows/release.yaml" || exit $?
-        local pinned_base
-        pinned_base=`head -1 -- "${BASEDIR}/../template/sub/BASE1"` || exit $?
-        sed -i '' -Ee "s#%%BASE%%#${pinned_base}#g" "${wrksrc}/.github/workflows/release.yaml" || exit $?
+        if [ -f "${projectdir}/is_appjail" ]; then
+            cp -a -- "${BASEDIR}/../template/workflows/release.yaml" "${wrksrc}/.github/workflows/release.yaml" || exit $?
+            local pinned_base
+            pinned_base=`head -1 -- "${BASEDIR}/../template/sub/BASE1"` || exit $?
+            sed -i '' -Ee "s#%%BASE%%#${pinned_base}#g" "${wrksrc}/.github/workflows/release.yaml" || exit $?
+        fi
+    else
+        rm -rf -- "${wrksrc}/.github" || exit $?
     fi
 
     if [ ! -f "${projectdir}/empty_makejail" ] && [ ! -f "${projectdir}/is_appjail" ]; then
@@ -126,6 +130,18 @@ main()
         if [ -n "${param_logo}" ]; then
             printf "<img src=\"%s\" width=\"30%%\" height=\"auto\" alt=\"%s logo\">\n" \
                 "${param_logo}" "${param_name}"
+            printf "\n"
+        fi
+
+        if [ -f "${projectdir}/broken" ]; then
+            local line
+
+            printf "## Status\n"
+            printf "\n"
+            printf "> [!CAUTION]\n"
+            while IFS= read -r line; do
+                printf "> %s\n" "${line}"
+            done < "${projectdir}/broken" || exit $?
             printf "\n"
         fi
 
@@ -488,6 +504,10 @@ main()
 
         local file
         for file in README.md .daemonless/config.yaml .github/workflows/build.yaml; do
+            if [ -f "${projectdir}/broken" ] && [ "${file}" = ".github/workflows/build.yaml" ]; then
+                continue
+            fi
+
             sub=`printf "%s" "${sub}" | sed -Ee 's/#/\\\\#/g'` || exit $?
             value=`printf "%s" "${value}" | sed -Ee 's/#/\\\\#/g'` || exit $?
 
