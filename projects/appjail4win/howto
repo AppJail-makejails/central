@@ -571,6 +571,14 @@ The scripts above preserve not only some subdirectories of the user directory, b
 
 Although appjail4win creates a reproducible Windows installation in combination with an `autounattend.xml` file, it is somewhat inefficient when you have to recreate the virtual machine over and over again. An alternative is to use an IMG image with an existing Windows installation, so that you can create a virtual machine for the sole purpose of serving as a "template" and then use its disk file to create new virtual machines. However, this means you cannot use the `autounattend.xml` file on this new virtual machine. This workflow is similar to that of OCI with a `Containerfile` and an [OCI image](https://appjail.readthedocs.io/en/latest/OCI/), or to that of [AppJail images and a Makejail](https://appjail.readthedocs.io/en/latest/images/images-and-makejails/), where an image is created and then used to deploy new instances.
 
+> [!IMPORTANT]
+> In Windows, the recommended way to clone is to use Sysprep to generalize the image, which can be combined with another `autounattend.xml` file. The reason for using two `autounattend.xml` files is that the first one is for the base VM and the other is for the clones. The first is the one you used with `appjail4win`, and the second is the one you must transfer (for example, via SSH or RDP) to your base VM to use with Sysprep.
+>
+> `C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown /mode:vm /unattend:C:\unattend.xml`
+>
+> - `/mode:vm`: Use this only if you plan to use the image with the same hypervisor (in this case, bhyve) and the same "hardware."
+> - `/unattend:C:\unattend.xml`: Use this only if you have transferred an `autounattend.xml` file to your base VM. In this case, the path is `C:\unattend.xml`.
+
 Assuming you have `appjail4win:win10`, as mentioned in this document, you must stop the virtual machine, copy the `disk0.img` file to `/var/cache/x11appjail/appjail4win/img`, and create some system attributes for the new virtual machine. The other change is our template, which will be slightly different.
 
 1. `doas appjail cmd jexec winvm-appjail4win-15000_win10 vm stop winvm-appjail4win-15000_win10`
