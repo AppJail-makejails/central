@@ -582,17 +582,18 @@ Although appjail4win creates a reproducible Windows installation in combination 
 Assuming you have `appjail4win:win10`, as mentioned in this document, you must stop the virtual machine, copy the `disk0.img` file to `/var/cache/x11appjail/appjail4win/img`, and create some system attributes for the new virtual machine. The other change is our template, which will be slightly different.
 
 1. `doas appjail cmd jexec winvm-appjail4win-15000_win10 vm stop winvm-appjail4win-15000_win10`
-2. `d=$(doas appjail cmd local winvm-appjail4win-15000_win10 realpath vm/winvm-appjail4win-15000_win10/disk0.img)`
-3. `doas cp -a "${d}" /var/cache/x11appjail/appjail4win/img/win10.img`
-4. ```console
+2. `sync`
+3. `d=$(doas appjail cmd local winvm-appjail4win-15000_win10 realpath vm/winvm-appjail4win-15000_win10/disk0.img)`
+4. `doas cp -a "${d}" /var/cache/x11appjail/appjail4win/img/win10.img`
+5. ```console
    $ x11appjail sys-attr put appjail4win:test.cpu 4
    $ x11appjail sys-attr put appjail4win:test.imgfile win10.img
    $ x11appjail sys-attr put appjail4win:test.mem 4G
    $ x11appjail sys-attr put appjail4win:test.res 1280x720
    $ x11appjail sys-attr put appjail4win:test.template /var/cache/x11appjail/appjail4win/templates/test.yml
    ```
-5. `doas ./appjail4win.AppJail --install --set-option profile=test`
-6. `x11appjail run appjail4win:test`
+6. `doas ./appjail4win.AppJail --install --set-option profile=test`
+7. `x11appjail run appjail4win:test`
 
 > [!TIP]
 > Depending on what you want to do, you might want to remove `appjail4win:win10` by running `x11appjail destroy-jail appjail4win:win10`, just in case you don't want to modify this virtual machine. Or, if you'd rather do it later, simply run `doas appjail jail boot off winvm-appjail4win-15000_win10`, and your virtual machine won't start at startup.
