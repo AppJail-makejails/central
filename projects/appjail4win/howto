@@ -579,6 +579,93 @@ Although appjail4win creates a reproducible Windows installation in combination 
 > - `/mode:vm`: Use this only if you plan to use the image with the same hypervisor (in this case, bhyve) and the same "hardware."
 > - `/unattend:C:\unattend.xml`: Use this only if you have transferred an `autounattend.xml` file to your base VM. In this case, the path is `C:\unattend.xml`.
 
+> [!IMPORTANT]
+> Unlike [Persistent Data](#persistent-data), you must use a variant of that script, since it uses the regedit to create the subdirectories in `D:\`, but the username is already created in `C:\`, so you must use the following script to move the data to `D:\`:
+>
+> ```powershell
+> $userName    = 'Admin'
+> $profileRoot = "C:\Users\$userName"
+> $dataRoot    = "D:\UserData\$userName"
+>
+> if (-not (Test-Path -LiteralPath $profileRoot)) {
+>     Write-Host "Profile '$profileRoot' does not exist yet. Skipping redirection."
+>     return
+> }
+>
+> $shellFolders = @{
+>     'Desktop'                                = 'Desktop'
+>     'Personal'                               = 'Documents'
+>     '{374DE290-123F-4565-9164-39C4925E467B}' = 'Downloads'
+>     'My Pictures'                            = 'Pictures'
+>     'My Video'                               = 'Videos'
+>     'My Music'                               = 'Music'
+>     'Favorites'                              = 'Favorites'
+>     '{4C5C32FF-BB9D-43B0-B5B4-2D72E54EAAA4}' = 'Saved Games'
+>     '{56784854-C6CB-462B-8169-88E350ACB882}' = 'Contacts'
+>     '{7D1D3A04-DEBB-4115-95CF-2F29DA2920DA}' = 'Searches'
+>     '{BFB9D5E0-C6A9-404C-B2B2-AE6DB6AF4968}' = 'Links'
+> }
+>
+> $appJunctions = @{
+>     'AppData\Roaming\Notepad++' = 'AppData\Notepad++'
+> }
+>
+> $hivePath  = Join-Path $profileRoot 'NTUSER.DAT'
+> $regLoaded = $false
+> try {
+>     reg.exe load "HKU\TargetUser" "$hivePath" 2>&1 | Out-Null
+>     if ($LASTEXITCODE -eq 0) { $regLoaded = $true }
+> } catch { }
+> if (-not $regLoaded) {
+>     Write-Host "Failed to load '$hivePath'. Skipping Shell Folders redirection."
+> }
+>
+> if ($regLoaded) {
+>     try {
+>         foreach ($sub in $shellFolders.Values) {
+>             $p = Join-Path $dataRoot $sub
+>             if (-not (Test-Path -LiteralPath $p)) {
+>                 New-Item -ItemType Directory -Path $p -Force | Out-Null
+>             }
+>         }
+>         $regPath = 'HKU\TargetUser\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
+>         foreach ($name in $shellFolders.Keys) {
+>             $p = Join-Path $dataRoot $shellFolders[$name]
+>             reg.exe add $regPath /v $name /t REG_EXPAND_SZ /d "$p" /f | Out-Null
+>         }
+>     } finally {
+>         reg.exe unload "HKU\TargetUser" 2>&1 | Out-Null
+>     }
+> }
+>
+> foreach ($relLink in $appJunctions.Keys) {
+>     $link   = Join-Path $profileRoot $relLink
+>     $target = Join-Path $dataRoot    $appJunctions[$relLink]
+>
+>     $targetExists = Test-Path -LiteralPath $target
+>     if (-not $targetExists) {
+>         New-Item -ItemType Directory -Path $target -Force | Out-Null
+>     }
+>
+>     if (Test-Path -LiteralPath $link) {
+>         $item = Get-Item -LiteralPath $link -Force
+>         if ($item.LinkType -eq 'Junction') {
+>             continue
+>         }
+>         if ($targetExists) {
+>             Remove-Item -LiteralPath $link -Recurse -Force
+>         } else {
+>             Get-ChildItem -LiteralPath $link -Force |
+>                 Move-Item -Destination $target -Force
+>             Remove-Item -LiteralPath $link -Force
+>         }
+>     }
+>
+>     New-Item -ItemType Junction -Path $link -Target $target | Out-Null
+> }
+> ```
+> Place it under "Run custom scripts > `System` scripts" section.
+
 Assuming you have `appjail4win:win10`, as mentioned in this document, you must stop the virtual machine, copy the `disk0.img` file to `/var/cache/x11appjail/appjail4win/img`, and create some system attributes for the new virtual machine. The other change is our template, which will be slightly different.
 
 1. `doas appjail cmd jexec winvm-appjail4win-15000_win10 vm stop winvm-appjail4win-15000_win10`
