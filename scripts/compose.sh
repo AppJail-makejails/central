@@ -325,7 +325,8 @@ main()
     done
 
     # cit: without it fjord drops web_port (no Open button).
-    if [ -n "${webport}" ] && [ "`yq '.cit.port // ""' "${cfg}"`" = "" ]; then
+    if [ -n "${webport}" ] && [ ! -f "${fjorddir}/noweb" ] && \
+        [ "`yq '.cit.port // ""' "${cfg}"`" = "" ]; then
         PT="${webport}" yq -i '.cit.mode = "health" | .cit.port = env(PT)' "${cfg}" || exit $?
     fi
 

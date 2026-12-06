@@ -59,6 +59,11 @@ it (or adding `exclude`) takes the project out without losing its data.
 - `appjail/{file}` (optional): AppJail bundle overrides. See below.
 - `exclude` (optional): An empty file that, when present, skips the project even
   though `fjord/` exists.
+- `noweb` (optional): An empty file marking the application as not having an
+  HTTP web UI. With it, the script skips the `cit:` block in
+  `.daemonless/config.yaml`, so fjord does not render an **Open** button even
+  when ports are published. The ports themselves, and their `PORT_<n>` wizard
+  variables, are still declared.
 - `upstream_url` (optional): The upstream project (source repository). Defaults to `https://github.com/AppJail-makejails/%%PROJECT%%`.
 - `web_url` (optional): The upstream project's website.. Defaults to `${upstream_url}`.
 
