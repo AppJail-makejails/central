@@ -102,7 +102,7 @@ jobs:
 
           bad=0
           for f in "${files[@]}"; do
-              if ! yq -e 'has("appjail")' "$f" >/dev/null 2>&1; then
+              if ! yq -e '.x-fjord.appjail' "$f" >/dev/null 2>&1; then
                   echo "::error file=$f::manifest has no appjail bundle"
                   bad=1
               fi
