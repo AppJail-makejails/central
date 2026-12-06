@@ -41,10 +41,18 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: fjord-catalog/go.mod
+          cache-dependency-path: fjord-catalog/go.sum
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      - name: Install yq
+        run: |
+          sudo wget -qO /usr/local/bin/yq \
+            https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+          yq --version
 
       - run: python3 -m pip install --quiet PyYAML jinja2
 
