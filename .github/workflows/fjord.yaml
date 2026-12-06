@@ -1,0 +1,118 @@
+name: fjord-catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/**"
+      - "template/**"
+      - "fjord.yaml"
+      - "icon.png"
+      - ".github/workflows/fjord.yaml"
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: daemonless/fjord-catalog
+          path: fjord-catalog
+
+      - uses: actions/checkout@v7
+        with:
+          repository: daemonless/dbuild
+          path: dbuild
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: fjord-catalog/go.mod
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - run: python3 -m pip install --quiet PyYAML jinja2
+
+      - name: Fetch catalog apps
+        run: |
+          set -eu
+          apps=""
+          for d in projects/*; do
+              [ -d "$d/fjord" ] || continue
+              apps="${apps:+$apps,}${d##*/}"
+          done
+          [ -n "$apps" ] || { echo "no project has a fjord/ directory"; exit 1; }
+          echo "APPS=$apps" >> "$GITHUB_ENV"
+          echo "apps: $apps"
+
+          mkdir -p wrkdir
+          IFS=,
+          for a in $apps; do
+              git clone --depth 1 --quiet \
+                  "https://github.com/AppJail-makejails/$a" "wrkdir/$a"
+              [ -f "wrkdir/$a/compose.yaml" ] || {
+                  echo "::error::$a has no compose.yaml committed"
+                  exit 1
+              }
+          done
+
+      - name: Derive
+        run: |
+          set -eu
+          cd fjord-catalog
+          go run . -sources ../fjord.yaml -repos-dir .. -dbuild ../dbuild \
+                   -out ../fjord/v1 -apps "$APPS"
+
+      - name: Site extras and bundle gate
+        run: |
+          set -eu
+          for d in fjord/v1/*/; do cp icon.png "${d}icon.png"; done
+          touch fjord/.nojekyll
+
+          shopt -s nullglob
+          files=(fjord/v1/*/manifests/*.yaml)
+          shopt -u nullglob
+
+          total=${#files[@]}
+          echo "manifests: $total"
+          [ "$total" -gt 0 ] || { echo "no manifests generated"; exit 1; }
+
+          bad=0
+          for f in "${files[@]}"; do
+              if ! yq -e 'has("appjail")' "$f" >/dev/null 2>&1; then
+                  echo "::error file=$f::manifest has no appjail bundle"
+                  bad=1
+              fi
+          done
+          [ "$bad" -eq 0 ] || exit 1
+
+          find fjord -maxdepth 3 | sort
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: fjord
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

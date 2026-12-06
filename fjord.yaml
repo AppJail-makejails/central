@@ -1,0 +1,9 @@
+catalog:
+  name: "AppJail Makejails"
+  maintainer: "https://github.com/AppJail-makejails"
+  icon: "icon.png"
+sources:
+  - name: AppJail
+    provider: local
+    path: wrkdir
+    os: [freebsd]

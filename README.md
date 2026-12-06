@@ -58,4 +58,6 @@ A substitution list is used to replace values. `templates/sub/` serves as a cent
 
 `name` and `descr` are optional only if they are already defined in `template/attr/{type}/{name}/{name,descr}`.
 
+### Fjord
 
+See [fjord.md](fjord.md) for the app catalog keywords.
