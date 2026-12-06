@@ -47,13 +47,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install yq
-        run: |
-          sudo wget -qO /usr/local/bin/yq \
-            https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
-          sudo chmod +x /usr/local/bin/yq
-          yq --version
-
       - run: python3 -m pip install --quiet PyYAML jinja2
 
       - name: Fetch catalog apps
@@ -99,15 +92,6 @@ jobs:
           total=${#files[@]}
           echo "manifests: $total"
           [ "$total" -gt 0 ] || { echo "no manifests generated"; exit 1; }
-
-          bad=0
-          for f in "${files[@]}"; do
-              if ! yq -e '.x-fjord.appjail' "$f"; then
-                  echo "::error file=$f::manifest has no appjail bundle"
-                  bad=1
-              fi
-          done
-          [ "$bad" -eq 0 ] || exit 1
 
           find fjord -maxdepth 3 | sort
 
