@@ -1,0 +1,1 @@
+PostgreSQL DSN, e.g. postgres://miniflux:pass@host/miniflux?sslmode=disable

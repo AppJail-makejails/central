@@ -1,0 +1,5 @@
+1. Miniflux stores everything in PostgreSQL: there is no local data volume.
+   Install a PostgreSQL stack first and pass its DSN as DATABASE_URL.
+2. RUN_MIGRATIONS, CREATE_ADMIN, ADMIN_USERNAME and ADMIN_PASSWORD are only
+   needed for the first boot; they can be removed from the stack's .env once
+   the admin exists.
