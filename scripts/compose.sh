@@ -248,7 +248,7 @@ main()
     fi
 
     # volumes.
-    local v mp base vd
+    local v mp base hb vd
     for v in "${pd}/volumes"/*; do
         [ -d "${v}" ] || continue
         mp=`_kw "${v}/mountpoint"`
