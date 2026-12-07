@@ -254,10 +254,11 @@ main()
         mp=`_kw "${v}/mountpoint"`
         [ -n "${mp}" ] || continue
         base="${mp##*/}"
+        hb=`printf '%s' "${mp#/}" | tr '/' '_'`
         vd=`_flat "${v}/descr"`; vd="${vd# }"; vd="${vd% }"
         : "${vd:=${base}}"
 
-        H="/containers/${project}/${base}" MP="${mp}" VD="${vd}" \
+        H="/containers/${project}/${hb}" MP="${mp}" VD="${vd}" \
         yq -i '
             .services[strenv(SVC)].volumes += [strenv(H) + ":" + strenv(MP)] |
             .["x-daemonless"].docs.volumes[strenv(MP)] =
