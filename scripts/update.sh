@@ -515,6 +515,10 @@ main()
         done
     done
 
+    if [ -d "${projectdir}/fjord" ]; then
+        "${BASEDIR}/compose.sh" "${project}" || exit $?
+    fi
+
     return $?
 }
 
