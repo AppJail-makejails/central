@@ -91,10 +91,16 @@ jobs:
           shopt -s nullglob
           files=(fjord/v1/*/manifests/*.yaml)
           shopt -u nullglob
-
           total=${#files[@]}
-          echo "manifests: $total"
           [ "$total" -gt 0 ] || { echo "no manifests generated"; exit 1; }
+
+          n=$(grep -l '^  appjail:' "${files[@]}" | wc -l)
+          echo "manifests: $total, with appjail bundle: $n"
+          [ "$n" -eq "$total" ] || {
+              grep -L '^  appjail:' "${files[@]}"
+              echo "the manifests above have no appjail bundle"
+              exit 1
+          }
 
           find fjord -maxdepth 3 | sort
 
