@@ -1,0 +1,22 @@
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  mailpit:
+    options:
+      - container: 'args:--pull'
+      - expose: !ENV '${WEB_PORT}:%%PORT%% proto:tcp'
+      - expose: !ENV '${PORT_1025}:1025 proto:tcp'
+    oci:
+      user: root
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - UMASK: !ENV '${UMASK}'
+        - MP_DATABASE: !ENV '${MP_DATABASE}'
+        - MP_UI_AUTH_FILE: !ENV '${MP_UI_AUTH_FILE}'
+    volumes:
+      - data: /data
+volumes:
+  data:
+    device: !ENV '${DATA_DATA}'
