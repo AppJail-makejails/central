@@ -1,1 +1,1 @@
-Superuser password (generated if left empty)
+Superuser password, used by initdb only on an empty data directory
