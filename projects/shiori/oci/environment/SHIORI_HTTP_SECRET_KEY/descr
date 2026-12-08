@@ -1,0 +1,1 @@
+Secret key for session signing. Without it, sessions are invalidated on every restart
