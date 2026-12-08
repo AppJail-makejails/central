@@ -76,8 +76,11 @@ jobs:
         run: |
           set -eu
           cd fjord-catalog
-          go run . -sources ../fjord.yaml -repos-dir .. -dbuild ../dbuild \
-                   -out ../fjord/v1 -apps "$APPS"
+          go run . -sources "$GITHUB_WORKSPACE/fjord.yaml" \
+                   -repos-dir "$GITHUB_WORKSPACE" \
+                   -dbuild "$GITHUB_WORKSPACE/dbuild" \
+                   -out "$GITHUB_WORKSPACE/fjord/v1" \
+                   -apps "$APPS"
 
       - name: Site extras and bundle gate
         run: |
