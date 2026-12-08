@@ -1,0 +1,22 @@
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  searxng:
+    options:
+      - container: 'args:--pull'
+      - expose: !ENV '${WEB_PORT}:%%PORT%% proto:tcp'
+    oci:
+      user: root
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - UMASK: !ENV '${UMASK}'
+    volumes:
+      - config: /usr/local/etc/searxng
+      - cache: /var/cache/searxng
+volumes:
+  config:
+    device: !ENV '${SEARXNG_CONFIG}'
+  cache:
+    device: !ENV '${SEARXNG_CACHE}'
