@@ -1,0 +1,1 @@
+Database file. Without it messages are stored in a temporary file deleted on exit
