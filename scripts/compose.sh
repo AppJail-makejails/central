@@ -10,6 +10,14 @@ WRKDIR="${BASEDIR}/../wrkdir"
 _kw()     { [ -f "$1" ] && head -1 -- "$1"; }
 _flat()   { [ -f "$1" ] && tr '\n' ' ' < "$1" | tr -s ' '; }
 _sedesc() { printf "%s" "$1" | sed -e 's/[\\&#]/\\&/g'; }
+_inlist()
+{
+    local needle="$1" hay="$2" item
+    for item in ${hay}; do
+        [ "${item}" = "${needle}" ] && return 0
+    done
+    return 1
+}
 
 _subst()
 {
@@ -187,6 +195,26 @@ main()
     tag=`yq '.build.variants[] | select(.default == true) | .tag' "${cfg}" | head -1` || exit $?
     case "${tag}" in ""|null) tag="latest" ;; esac
 
+    # fjord-level optionality, independent of the image's own `mandatory`.
+    local fmandatory foptional n
+    fmandatory=`_flat "${fjorddir}/mandatory"`
+    foptional=`_flat "${fjorddir}/optional"`
+
+    for n in ${fmandatory}; do
+        _inlist "${n}" "${foptional}" && {
+            echo "compose.sh: ${project}: ${n} is in both fjord/mandatory and fjord/optional" >&2
+            exit 1
+        }
+    done
+
+    for n in ${fmandatory} ${foptional}; do
+        if [ ! -d "${pd}/oci/environment/${n}" ] &&
+           [ ! -d "${TEMPLATEDIR}/oci/environment/${n}" ]; then
+            echo "compose.sh: ${project}: unknown variable in fjord list: ${n}" >&2
+            exit 1
+        fi
+    done
+
     export SVC="${project}"
 
     # compose.yaml: base document
@@ -308,7 +336,10 @@ main()
             )
         ' "${out}" || exit $?
 
-        if [ ! -f "${ed}/mandatory" ] && [ ! -f "${ed}/default" ]; then
+        if _inlist "${en}" "${fmandatory}"; then
+            :
+        elif _inlist "${en}" "${foptional}" ||
+             { [ ! -f "${ed}/mandatory" ] && [ ! -f "${ed}/default" ]; }; then
             N="${en}" yq -i '.["x-daemonless"].docs.env[strenv(N)].optional = true' \
                 "${out}" || exit $?
         fi

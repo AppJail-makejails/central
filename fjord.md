@@ -64,8 +64,15 @@ it (or adding `exclude`) takes the project out without losing its data.
   `.daemonless/config.yaml`, so fjord does not render an **Open** button even
   when ports are published. The ports themselves, and their `PORT_<n>` wizard
   variables, are still declared.
-- `upstream_url` (optional): The upstream project (source repository). Defaults to `https://github.com/AppJail-makejails/%%PROJECT%%`.
-- `web_url` (optional): The upstream project's website.. Defaults to `${upstream_url}`.
+- `upstream_url` (optional): The upstream project (source repository). Defaults to `https://github.com/AppJail-makejails/<project>`.
+- `web_url` (optional): The upstream project's website. Defaults to `${upstream_url}`.
+- `mandatory` (optional): Space-separated list of environment variables the
+  install wizard must treat as required, independent of the image's own
+  `mandatory` keyword. Use it for secrets fjord should generate: the image runs
+  without them, so marking them `mandatory` in `oci/environment/` would
+  misdocument the generic image.
+- `optional` (optional): Space-separated list forced to optional in the wizard,
+  even when the variable has a default. A variable in both lists is an error.
 
 #### Keywords: fjord/ports/{name}/
 
@@ -144,7 +151,8 @@ a mount point, or if `.env` misses an environment key.
 
 The existing `descr`, `default`, `mandatory`, `inherit` and `oci/empty_env`
 keywords keep their meaning. A variable is marked optional when it has neither
-`mandatory` nor `default`.
+`mandatory` nor `default`, unless `fjord/mandatory` or `fjord/optional` says
+otherwise; those lists take precedence.
 
 ### Which environment variables to declare
 
@@ -168,6 +176,11 @@ the stack files directly and Apply.
 
 Review the declared set when the port version changes, not on every upstream
 release.
+
+`oci/environment/{name}/mandatory` describes the image: it renders as
+`(mandatory)` in the README and must only be used when the image itself refuses
+to start without the value. Requirements that exist only in the catalog belong
+in `fjord/mandatory`.
 
 ### Building the catalog
 
