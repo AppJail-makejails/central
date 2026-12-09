@@ -1,0 +1,1 @@
+Root token ID for development mode. Without it, vault generates a random token printed in the logs
