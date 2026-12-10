@@ -1,0 +1,15 @@
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  glances:
+    options:
+      - container: 'args:--pull'
+      - expose: !ENV '${WEB_PORT}:%%PORT%% proto:tcp'
+    oci:
+      user: root
+      arguments: ["glances", "-w"]
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - UMASK: !ENV '${UMASK}'
