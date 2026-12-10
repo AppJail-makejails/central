@@ -1,0 +1,11 @@
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  ttyd:
+    options:
+      - container: 'args:--pull'
+      - expose: !ENV '${WEB_PORT}:%%PORT%% proto:tcp'
+    oci:
+      user: root
+      arguments: ["-W", "-c", !ENV '${TTYD_USERNAME}:${TTYD_PASSWORD}', "/bin/sh"]
