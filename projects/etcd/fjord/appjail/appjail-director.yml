@@ -1,0 +1,25 @@
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  etcd:
+    options:
+      - container: 'args:--pull'
+      - expose: !ENV '${WEB_PORT}:%%PORT%% proto:tcp'
+      - expose: !ENV '${PORT_2380}:2380 proto:tcp'
+    oci:
+      user: root
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - UMASK: !ENV '${UMASK}'
+        - ETCD_LISTEN_CLIENT_URLS: !ENV '${ETCD_LISTEN_CLIENT_URLS}'
+        - ETCD_LISTEN_PEER_URLS: !ENV '${ETCD_LISTEN_PEER_URLS}'
+        - ETCD_ADVERTISE_CLIENT_URLS: !ENV '${ETCD_ADVERTISE_CLIENT_URLS}'
+        - ETCD_INITIAL_ADVERTISE_PEER_URLS: !ENV '${ETCD_INITIAL_ADVERTISE_PEER_URLS}'
+        - ETCD_INITIAL_CLUSTER: !ENV '${ETCD_INITIAL_CLUSTER}'
+    volumes:
+      - data: /data
+volumes:
+  data:
+    device: !ENV '${DATA_DATA}'
