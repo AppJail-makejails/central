@@ -1,0 +1,32 @@
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  nginx-ui:
+    options:
+      - container: 'args:--pull'
+      - expose: !ENV '${WEB_PORT}:%%PORT%% proto:tcp'
+    oci:
+      user: root
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - UMASK: !ENV '${UMASK}'
+    volumes:
+      - data: /var/db/nginx-ui
+      - sites-available: /usr/local/etc/nginx/sites-available
+      - sites-enabled: /usr/local/etc/nginx/sites-enabled
+      - streams-available: /usr/local/etc/nginx/streams-available
+      - streams-enabled: /usr/local/etc/nginx/streams-enabled
+volumes:
+  data:
+    device: !ENV '${NGINX_UI_DATA}'
+    type: '<pseudofs>'
+  sites-available:
+    device: !ENV '${SITES_AVAILABLE}'
+  sites-enabled:
+    device: !ENV '${SITES_ENABLED}'
+  streams-available:
+    device: !ENV '${STREAMS_AVAILABLE}'
+  streams-enabled:
+    device: !ENV '${STREAMS_ENABLED}'
