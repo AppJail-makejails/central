@@ -9,9 +9,7 @@ services:
     oci:
       user: root
       environment:
-        - PUID: !ENV '${PUID}'
-        - PGID: !ENV '${PGID}'
-        - UMASK: !ENV '${UMASK}'
+        - TZ: !ENV '${TZ}'
     volumes:
       - data: /var/db/nginx-ui
       - sites-available: /usr/local/etc/nginx/sites-available
@@ -22,11 +20,21 @@ volumes:
   data:
     device: !ENV '${NGINX_UI_DATA}'
     type: '<pseudofs>'
+    owner: 0
+    group: 0
   sites-available:
     device: !ENV '${SITES_AVAILABLE}'
+    owner: 0
+    group: 0
   sites-enabled:
     device: !ENV '${SITES_ENABLED}'
+    owner: 0
+    group: 0
   streams-available:
     device: !ENV '${STREAMS_AVAILABLE}'
+    owner: 0
+    group: 0
   streams-enabled:
     device: !ENV '${STREAMS_ENABLED}'
+    owner: 0
+    group: 0
