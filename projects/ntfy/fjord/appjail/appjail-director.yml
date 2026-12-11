@@ -1,0 +1,31 @@
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  ntfy:
+    options:
+      - container: 'args:--pull'
+      - expose: !ENV '${WEB_PORT}:%%PORT%% proto:tcp'
+    oci:
+      user: root
+      arguments: ["serve"]
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - UMASK: !ENV '${UMASK}'
+        - TZ: !ENV '${TZ}'
+        - NTFY_LISTEN_HTTP: !ENV '${NTFY_LISTEN_HTTP}'
+        - NTFY_CACHE_FILE: !ENV '${NTFY_CACHE_FILE}'
+        - NTFY_AUTH_FILE: !ENV '${NTFY_AUTH_FILE}'
+        - NTFY_AUTH_DEFAULT_ACCESS: !ENV '${NTFY_AUTH_DEFAULT_ACCESS}'
+        - NTFY_BASE_URL: !ENV '${NTFY_BASE_URL}'
+    volumes:
+      - cache: /var/cache/ntfy
+      - config: /usr/local/etc/ntfy
+volumes:
+  cache:
+    device: !ENV '${NTFY_CACHE}'
+    type: '<pseudofs>'
+  config:
+    device: !ENV '${NTFY_CONFIG}'
+    type: '<pseudofs>'

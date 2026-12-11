@@ -1,0 +1,4 @@
+read-write
+read-only
+write-only
+deny-all
