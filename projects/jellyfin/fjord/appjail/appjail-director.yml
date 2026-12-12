@@ -1,0 +1,31 @@
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  jellyfin:
+    options:
+      - container: 'args:--pull'
+      - template: !ENV '${PWD}/template.conf'
+      - mount_devfs:
+      - device: "path dri unhide"
+      - device: "path 'dri/*' unhide"
+      - device: "path drm unhide"
+      - device: "path 'drm/*' unhide"
+      - device: "path pci unhide"
+      - device: "path 'nvidia*' unhide"
+      - expose: !ENV '${WEB_PORT}:%%PORT%% proto:tcp'
+    oci:
+      user: root
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - UMASK: !ENV '${UMASK}'
+        - JELLYFIN_PublishedServerUrl: !ENV '${JELLYFIN_PublishedServerUrl}'
+    volumes:
+      - data: /var/db/jellyfin
+      - cache: /var/cache/jellyfin
+volumes:
+  data:
+    device: !ENV '${JELLYFIN_DATA}'
+  cache:
+    device: !ENV '${JELLYFIN_CACHE}'
